@@ -8,6 +8,8 @@
 //
 // A name may be a beginning ("i-"). One process at a time, and none long;
 // it stops after 50 seconds, says so, and goes on when it's run again.
+// H264_MEDIA is a directory with the film (bad-apple.webm) that one of them
+// is made of, which is left out without it.
 import {
   copyFileSync,
   existsSync,
@@ -26,8 +28,7 @@ import { judge, run, sums } from "./lib/judge.js";
 import { MADE, readManifest, VIDEOS, writeManifest } from "./lib/manifest.js";
 import { frames } from "./lib/stream.js";
 
-const MEDIA =
-  process.env.H264_MEDIA ?? `${process.env.HOME}/Desktop/Projects/JSOS/media`;
+const MEDIA = process.env.H264_MEDIA;
 
 const words = process.argv.slice(2);
 const again = words.includes("--again");
@@ -119,6 +120,10 @@ function make() {
         writeFileSync(judged, new Stream(options).make());
       }
       enter(name, what, file, judged);
+      continue;
+    }
+    if (video.media && MEDIA === undefined) {
+      console.log(`${name}: left out, as H264_MEDIA isn't set`);
       continue;
     }
     if (video.parts) {

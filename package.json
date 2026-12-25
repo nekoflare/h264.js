@@ -6,11 +6,10 @@
   "author": "catflare",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/nekoflare/typescript-os.git",
-    "directory": "packages/h264.js"
+    "url": "git+https://github.com/nekoflare/h264.js.git"
   },
   "bugs": {
-    "url": "https://github.com/nekoflare/typescript-os/issues"
+    "url": "https://github.com/nekoflare/h264.js/issues"
   },
   "type": "module",
   "keywords": [
@@ -42,10 +41,13 @@
   "scripts": {
     "samples16": "node scripts/samples16.mjs",
     "build": "node scripts/samples16.mjs && tsc -p .",
+    "format": "prettier --write .",
     "test": "npm run build && node --test \"test/*.test.js\"",
     "prepublishOnly": "npm test"
   },
   "devDependencies": {
+    "oxc-parser": "^0.161.0",
+    "prettier": "^3.10.1",
     "typescript": "^7.0.2"
   },
   "engines": {

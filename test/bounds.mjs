@@ -6,17 +6,13 @@
 //   H264_DIST=../tmp/bounds node test/run.mjs
 //   H264_DIST=../tmp/bounds node test/damage.mjs
 //
-// Every a[i] becomes a[$at(a, i)]. The parser is the compiler's (of this
-// repository), so this isn't a part of `npm test`.
+// Every a[i] becomes a[$at(a, i)].
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseSync } from "oxc-parser";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const { parseSync } = createRequire(join(here, "../../../jsc/package.json"))(
-  "oxc-parser",
-);
 const from = resolve(
   here,
   process.argv[2] ?? process.env.H264_DIST ?? "../dist",

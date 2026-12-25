@@ -1,11 +1,16 @@
 # h264.js
 
 An H.264 (AVC, ITU-T H.264 | ISO/IEC 14496-10) decoder in TypeScript, written
-from the specification. It depends on nothing: no packages, no Node.js, no
-DOM, no WebAssembly. H.264 says exactly what a stream's pictures are, and
-these are that, to the last bit: `ffmpeg` is the judge of it in the tests.
+from the specification, for [TypeScriptOS](https://github.com/nekoflare/typescript-os).
+It depends on nothing: no packages, no Node.js, no DOM, no WebAssembly. H.264
+says exactly what a stream's pictures are, and these are that, to the last bit:
+`ffmpeg` is the judge of it in the tests.
 
 ## Use
+
+```sh
+npm install h264.js
+```
 
 This decodes a raw stream (Annex B: a `.h264` file) to raw pictures, with
 Node.js:
@@ -41,8 +46,9 @@ closeSync(out);
 
 An MP4 file's samples are access units already, with lengths instead of start
 codes: `decoder.configure(avcC)` takes what's in the track's `avcC` box, once,
-and `decoder.decode(sample, time)` each sample. `mp4.js` reads such files; an
-example with both is in its README.
+and `decoder.decode(sample, time)` each sample. TypeScriptOS's
+[mp4.js](https://github.com/nekoflare/typescript-os/tree/master/packages/mp4.js)
+reads such files; an example with both is in its README.
 
 - `decode(data, time)` takes an access unit; `time` comes back with its
   picture. It can take several, or a whole stream, but then all their
@@ -103,11 +109,11 @@ defaults (High, CABAC, B pictures, CRF 23), on one core of a desktop computer
 of 2026 in use by others: a drawn film (Bad Apple), and dense synthetic video
 (ffmpeg's `mandelbrot`). At 30 pictures a second there are 33 ms for each.
 
-|           | Node.js      | compiled to C by `jsc` |
-| --------- | ------------ | ---------------------- |
-| 640x480   | 2.3 to 3.9   | 4 to 8                 |
-| 1280x720  | 7.1 to 10.6  | 11 to 20               |
-| 1920x1080 | not measured | 30 to 42               |
+|           | Node.js      | compiled to C by [jsc](https://github.com/nekoflare/jsc) |
+| --------- | ------------ | -------------------------------------------------------- |
+| 640x480   | 2.3 to 3.9   | 4 to 8                                                   |
+| 1280x720  | 7.1 to 10.6  | 11 to 20                                                 |
+| 1920x1080 | not measured | 30 to 42                                                 |
 
 Interlaced video, and that of more than 8 bits or 4:2:0, wasn't measured.
 
@@ -122,13 +128,15 @@ no ffmpeg; most were made by x264, the others by a generator of random streams
 (`test/generate/`), which writes what x264 doesn't: field pictures of all
 kinds, memory management, lists put in another order, slice groups, gaps.
 
-What takes ffmpeg, in this repository:
+What takes ffmpeg:
 
 - `node test/corpus.mjs` makes 170 videos (again until it says it's done), and
   `node test/run.mjs` plays them: all 2112 pictures are the same. For 9 of
   them (slice groups, redundant slices, slices in any order) ffmpeg can't be
   asked itself, as it doesn't decode them right or at all: they're compared
   with its pictures of a stream that has the same ones, coded without that.
+  Some are left out where what makes them isn't there: a film
+  (`H264_MEDIA`), a graphics card's encoder.
 - `node test/soak.mjs` compares random streams for as long as it's let.
 - `node test/damage.mjs` damages videos in many ways: the decoder may not
   hang, nor throw anything but `H264Error`s. `node test/bounds.mjs` makes a
